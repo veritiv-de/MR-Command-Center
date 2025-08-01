@@ -11,7 +11,7 @@ const Header = () => {
           <div className="logo-icon">
             <span className="material-icons">schema</span>
           </div>
-          <h1 className="logo-text">Veritiv Command Center</h1>
+          <h1 className="logo-text">Data Engineering Command Center</h1>
         </div>
         
         <nav className="nav">
