@@ -152,10 +152,14 @@ async function getConfig() {
 }
 
 exports.handler = async (event, context) => {
+    console.log('=== LAMBDA FUNCTION TRIGGERED ===');
     console.log('Event:', JSON.stringify(event, null, 2));
+    console.log('Context:', JSON.stringify(context, null, 2));
     
     const path = event.path;
     const httpMethod = event.httpMethod;
+    
+    console.log(`Processing request: ${httpMethod} ${path}`);
     
     try {
         // Handle different endpoints
@@ -223,8 +227,12 @@ exports.handler = async (event, context) => {
         
         // NEW: Data status endpoint
         if (path === '/data-status' || path === '/data-status/') {
+            console.log('=== DATA-STATUS ENDPOINT CALLED ===');
             try {
+                console.log('Starting getDataStatus() function...');
                 const dataSources = await getDataStatus();
+                console.log('getDataStatus() completed successfully');
+                console.log('Returning data sources:', JSON.stringify(dataSources, null, 2));
                 
                 return {
                     statusCode: 200,
