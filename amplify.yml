@@ -3,6 +3,12 @@ backend:
   phases:
     build:
       commands:
+        - '# Build Lambda function'
+        - echo "Building Lambda function..."
+        - cd amplify/backend/function/dataEngineering
+        - chmod +x build.sh
+        - ./build.sh
+        - cd ../../../..
         - '# Deploy backend infrastructure'
         - echo "Starting backend deployment..."
         - echo "Deploying updated API Gateway with /data-status and /config endpoints..."
