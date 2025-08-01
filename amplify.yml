@@ -5,6 +5,7 @@ backend:
       commands:
         - '# Deploy backend infrastructure'
         - echo "Starting backend deployment..."
+        - echo "Deploying updated API Gateway with /data-status and /config endpoints..."
         - chmod +x deploy-backend-build.sh
         - ./deploy-backend-build.sh
 frontend:
