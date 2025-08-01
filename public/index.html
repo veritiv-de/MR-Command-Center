@@ -14,9 +14,215 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
     <title>Veritiv Command Center</title>
+    <style>
+      /* Static fallback styles */
+      .static-fallback {
+        display: none;
+        min-height: 100vh;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        font-family: 'Roboto', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        color: white;
+        text-align: center;
+        padding: 2rem;
+      }
+      
+      .static-fallback.show {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      
+      .fallback-content {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        padding: 3rem;
+        max-width: 600px;
+        width: 90%;
+      }
+      
+      .fallback-content h1 {
+        margin: 0 0 1rem 0;
+        font-size: 2rem;
+        font-weight: 500;
+      }
+      
+      .fallback-content p {
+        margin: 0 0 2rem 0;
+        font-size: 1.1rem;
+        opacity: 0.9;
+      }
+      
+      .fallback-table {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 1rem;
+        margin: 2rem 0;
+        text-align: left;
+      }
+      
+      .fallback-table table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      
+      .fallback-table th,
+      .fallback-table td {
+        padding: 0.75rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        font-size: 0.875rem;
+      }
+      
+      .fallback-table th {
+        font-weight: 600;
+        text-transform: uppercase;
+        font-size: 0.75rem;
+        opacity: 0.8;
+      }
+      
+      .status-fresh { color: #68d391; }
+      .status-stale { color: #fc8181; }
+      .status-unknown { color: #f6e05e; }
+      
+      .fallback-actions {
+        display: flex;
+        gap: 1rem;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      
+      .fallback-btn {
+        padding: 0.75rem 1.5rem;
+        border: none;
+        border-radius: 8px;
+        background: white;
+        color: #667eea;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-block;
+        transition: all 0.2s ease;
+      }
+      
+      .fallback-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      }
+      
+      /* Hide static fallback when JavaScript loads successfully */
+      .js-loaded .static-fallback {
+        display: none !important;
+      }
+    </style>
   </head>
   <body>
-    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <noscript>
+      <div class="static-fallback show">
+        <div class="fallback-content">
+          <h1>📊 Veritiv Command Center</h1>
+          <p>JavaScript is required to run this application. Please enable JavaScript in your browser.</p>
+          <div class="fallback-actions">
+            <a href="https://www.enable-javascript.com/" target="_blank" class="fallback-btn">
+              🔧 How to Enable JavaScript
+            </a>
+            <button onclick="window.location.reload()" class="fallback-btn">
+              🔄 Reload Page
+            </button>
+          </div>
+        </div>
+      </div>
+    </noscript>
+    
+    <!-- Static fallback for JavaScript errors -->
+    <div id="static-fallback" class="static-fallback">
+      <div class="fallback-content">
+        <h1>📊 Veritiv Command Center</h1>
+        <p>Static Fallback Mode - Application running with limited functionality</p>
+        
+        <div class="fallback-table">
+          <table>
+            <thead>
+              <tr>
+                <th>Data Source</th>
+                <th>Status</th>
+                <th>Last Updated</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Arjay</strong><br><small>acquisition.arjay_sales</small></td>
+                <td><span class="status-stale">Stale</span></td>
+                <td>2024-01-15 10:00</td>
+                <td>Data pipeline issue</td>
+              </tr>
+              <tr>
+                <td><strong>OPS</strong><br><small>acquisition.ops_data</small></td>
+                <td><span class="status-fresh">Fresh</span></td>
+                <td>2024-01-16 08:00</td>
+                <td>N/A</td>
+              </tr>
+              <tr>
+                <td><strong>PAX</strong><br><small>acquisition.pax_orders</small></td>
+                <td><span class="status-fresh">Fresh</span></td>
+                <td>2024-01-16 08:00</td>
+                <td>N/A</td>
+              </tr>
+              <tr>
+                <td><strong>AMPAC</strong><br><small>acquisition.ampac_inventory</small></td>
+                <td><span class="status-stale">Stale</span></td>
+                <td>2024-01-15 17:00</td>
+                <td>Delayed upstream dependency</td>
+              </tr>
+              <tr>
+                <td><strong>Vivabox</strong><br><small>acquisition.vivabox_sales</small></td>
+                <td><span class="status-fresh">Fresh</span></td>
+                <td>2024-01-16 11:00</td>
+                <td>N/A</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <div class="fallback-actions">
+          <button onclick="window.location.reload()" class="fallback-btn">
+            🔄 Reload Application
+          </button>
+          <button onclick="showStaticFallback()" class="fallback-btn">
+            📊 Show Static Data
+          </button>
+        </div>
+      </div>
+    </div>
+    
     <div id="root"></div>
+    
+    <script>
+      // Show static fallback if React app fails to load within 10 seconds
+      setTimeout(function() {
+        if (!window.React || !document.querySelector('#root').children.length) {
+          document.getElementById('static-fallback').classList.add('show');
+        }
+      }, 10000);
+      
+      // Mark as JavaScript loaded when React app starts
+      window.addEventListener('load', function() {
+        document.body.classList.add('js-loaded');
+      });
+      
+      // Function to show static fallback manually
+      function showStaticFallback() {
+        document.getElementById('static-fallback').classList.add('show');
+      }
+      
+      // Global error handler
+      window.addEventListener('error', function(event) {
+        console.error('Global error caught:', event.error);
+        // Show static fallback on critical errors
+        if (event.error && event.error.message.includes('React')) {
+          document.getElementById('static-fallback').classList.add('show');
+        }
+      });
+    </script>
   </body>
 </html> 

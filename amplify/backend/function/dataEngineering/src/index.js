@@ -57,15 +57,15 @@ async function getDataStatus() {
     try {
         client = await createRedshiftConnection();
         
-        // Execute the query to get data freshness information
+        // Execute the query to get data freshness information with common column name variations
         const query = `
             SELECT 
-                table_name,
-                last_load_time,
+                COALESCE(table_name, table_nm, tbl_name, name, table_nm) as table_name,
+                COALESCE(last_load_time, last_load_dt, load_time, last_updated, load_dt) as last_load_time,
                 current_timestamp as current_time,
-                EXTRACT(EPOCH FROM (current_timestamp - last_load_time))/3600 as hours_since_load
+                EXTRACT(EPOCH FROM (current_timestamp - COALESCE(last_load_time, last_load_dt, load_time, last_updated, load_dt)))/3600 as hours_since_load
             FROM edm.v_dailysales_freshness
-            ORDER BY table_name
+            ORDER BY COALESCE(table_name, table_nm, tbl_name, name, table_nm)
         `;
         
         console.log('Executing query:', query);
@@ -81,10 +81,14 @@ async function getDataStatus() {
                 status = hoursSinceLoad <= slaThreshold ? 'fresh' : 'stale';
             }
             
+            // Add null checks for table_name
+            const tableName = row.table_name || 'unknown_table';
+            const displayName = tableName ? tableName.replace('acquisition.', '').replace(/_/g, ' ').toUpperCase() : 'UNKNOWN TABLE';
+            
             return {
                 id: index + 1,
-                tableName: row.table_name,
-                displayName: row.table_name.replace('acquisition.', '').replace(/_/g, ' ').toUpperCase(),
+                tableName: tableName,
+                displayName: displayName,
                 status: status,
                 lastLoaded: row.last_load_time ? row.last_load_time.toISOString() : null,
                 slaCutoff: row.last_load_time ? new Date(row.last_load_time.getTime() + slaThreshold * 60 * 60 * 1000).toISOString() : null,
@@ -204,20 +208,28 @@ exports.handler = async (event, context) => {
                 console.log('Starting Redshift connection...');
                 client = await createRedshiftConnection();
                 
-                // Execute the data freshness query
+                // First, let's see what columns are actually available in the view
+                const describeQuery = `SELECT * FROM edm.v_dailysales_freshness LIMIT 1`;
+                console.log('Executing describe query:', describeQuery);
+                const describeResult = await client.query(describeQuery);
+                console.log('Available columns from SELECT *:', Object.keys(describeResult.rows[0] || {}));
+                console.log('Sample row data:', JSON.stringify(describeResult.rows[0], null, 2));
+                
+                // Execute the data freshness query with common column name variations
                 const query = `
                     SELECT 
-                        table_name,
-                        last_load_time,
+                        COALESCE(table_name, table_nm, tbl_name, name, table_nm) as table_name,
+                        COALESCE(last_load_time, last_load_dt, load_time, last_updated, load_dt) as last_load_time,
                         current_timestamp as current_time,
-                        EXTRACT(EPOCH FROM (current_timestamp - last_load_time))/3600 as hours_since_load
+                        EXTRACT(EPOCH FROM (current_timestamp - COALESCE(last_load_time, last_load_dt, load_time, last_updated, load_dt)))/3600 as hours_since_load
                     FROM edm.v_dailysales_freshness
-                    ORDER BY table_name
+                    ORDER BY COALESCE(table_name, table_nm, tbl_name, name, table_nm)
                 `;
                 
                 console.log('Executing query:', query);
                 const result = await client.query(query);
                 console.log('Query executed successfully, rows returned:', result.rows.length);
+                console.log('First row data:', JSON.stringify(result.rows[0], null, 2));
                 
                 // Transform the results to match the expected frontend format
                 const dataSources = result.rows.map((row, index) => {
@@ -229,10 +241,14 @@ exports.handler = async (event, context) => {
                         status = hoursSinceLoad <= slaThreshold ? 'fresh' : 'stale';
                     }
                     
+                    // Add null checks for table_name
+                    const tableName = row.table_name || 'unknown_table';
+                    const displayName = tableName ? tableName.replace('acquisition.', '').replace(/_/g, ' ').toUpperCase() : 'UNKNOWN TABLE';
+                    
                     return {
                         id: index + 1,
-                        tableName: row.table_name,
-                        displayName: row.table_name.replace('acquisition.', '').replace(/_/g, ' ').toUpperCase(),
+                        tableName: tableName,
+                        displayName: displayName,
                         status: status,
                         lastLoaded: row.last_load_time ? row.last_load_time.toISOString() : null,
                         slaCutoff: row.last_load_time ? new Date(row.last_load_time.getTime() + slaThreshold * 60 * 60 * 1000).toISOString() : null,
