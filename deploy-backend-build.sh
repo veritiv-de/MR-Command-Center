@@ -60,6 +60,18 @@ if [ -z "$EXISTING_API" ]; then
     aws apigateway put-method --rest-api-id $API_ID --resource-id $REDSHIFT_ID --http-method GET --authorization-type NONE
     aws apigateway put-integration --rest-api-id $API_ID --resource-id $REDSHIFT_ID --http-method GET --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:$FUNCTION_NAME/invocations
     
+    # Create /data-status endpoint
+    DATA_STATUS_ID=$(aws apigateway create-resource --rest-api-id $API_ID --parent-id $ROOT_ID --path-part data-status --query 'id' --output text)
+    aws apigateway put-method --rest-api-id $API_ID --resource-id $DATA_STATUS_ID --http-method GET --authorization-type NONE
+    aws apigateway put-integration --rest-api-id $API_ID --resource-id $DATA_STATUS_ID --http-method GET --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:$FUNCTION_NAME/invocations
+    
+    # Create /config endpoint (GET and POST)
+    CONFIG_ID=$(aws apigateway create-resource --rest-api-id $API_ID --parent-id $ROOT_ID --path-part config --query 'id' --output text)
+    aws apigateway put-method --rest-api-id $API_ID --resource-id $CONFIG_ID --http-method GET --authorization-type NONE
+    aws apigateway put-integration --rest-api-id $API_ID --resource-id $CONFIG_ID --http-method GET --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:$FUNCTION_NAME/invocations
+    aws apigateway put-method --rest-api-id $API_ID --resource-id $CONFIG_ID --http-method POST --authorization-type NONE
+    aws apigateway put-integration --rest-api-id $API_ID --resource-id $CONFIG_ID --http-method POST --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:$FUNCTION_NAME/invocations
+    
     # Deploy API
     aws apigateway create-deployment --rest-api-id $API_ID --stage-name prod
     

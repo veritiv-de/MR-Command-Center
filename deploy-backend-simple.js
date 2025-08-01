@@ -81,21 +81,30 @@ try {
     const rootResourceId = JSON.parse(rootResponse).items[0].id;
 
     // Create resources and methods
-    const resources = ['hello', 'health', 'redshift'];
+    const resources = [
+        { name: 'hello', methods: ['GET'] },
+        { name: 'health', methods: ['GET'] },
+        { name: 'redshift', methods: ['GET'] },
+        { name: 'data-status', methods: ['GET'] },
+        { name: 'config', methods: ['GET', 'POST'] }
+    ];
     const functionName = 'dev-command-center-dataEngineering';
 
     for (const resource of resources) {
         // Create resource
-        const resourceResponse = execSync(`aws apigateway create-resource --rest-api-id ${apiId} --parent-id ${rootResourceId} --path-part ${resource}`, { encoding: 'utf8' });
+        const resourceResponse = execSync(`aws apigateway create-resource --rest-api-id ${apiId} --parent-id ${rootResourceId} --path-part ${resource.name}`, { encoding: 'utf8' });
         const resourceId = JSON.parse(resourceResponse).id;
 
-        // Create GET method
-        execSync(`aws apigateway put-method --rest-api-id ${apiId} --resource-id ${resourceId} --http-method GET --authorization-type NONE`, { stdio: 'inherit' });
+        // Create methods for this resource
+        for (const method of resource.methods) {
+            // Create method
+            execSync(`aws apigateway put-method --rest-api-id ${apiId} --resource-id ${resourceId} --http-method ${method} --authorization-type NONE`, { stdio: 'inherit' });
 
-        // Create integration
-        execSync(`aws apigateway put-integration --rest-api-id ${apiId} --resource-id ${resourceId} --http-method GET --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:${functionName}/invocations`, { stdio: 'inherit' });
+            // Create integration
+            execSync(`aws apigateway put-integration --rest-api-id ${apiId} --resource-id ${resourceId} --http-method ${method} --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:${functionName}/invocations`, { stdio: 'inherit' });
 
-        console.log(`✅ Created ${resource} endpoint`);
+            console.log(`✅ Created ${resource.name} ${method} endpoint`);
+        }
     }
 
     // Deploy API
@@ -114,7 +123,9 @@ try {
     console.log(`📡 API Gateway URL: https://${apiId}.execute-api.us-east-1.amazonaws.com/prod`);
     console.log(`🔗 Available endpoints:`);
     resources.forEach(resource => {
-        console.log(`   - https://${apiId}.execute-api.us-east-1.amazonaws.com/prod/${resource}`);
+        resource.methods.forEach(method => {
+            console.log(`   - ${method} https://${apiId}.execute-api.us-east-1.amazonaws.com/prod/${resource.name}`);
+        });
     });
 
 } catch (error) {

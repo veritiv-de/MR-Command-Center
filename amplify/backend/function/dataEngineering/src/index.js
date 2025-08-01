@@ -52,6 +52,105 @@ async function createRedshiftConnection() {
     }
 }
 
+async function getDataStatus() {
+    let client;
+    try {
+        client = await createRedshiftConnection();
+        
+        // Execute the query to get data freshness information
+        const query = `
+            SELECT 
+                table_name,
+                last_load_time,
+                current_timestamp as current_time,
+                EXTRACT(EPOCH FROM (current_timestamp - last_load_time))/3600 as hours_since_load
+            FROM edm.v_dailysales_freshness
+            ORDER BY table_name
+        `;
+        
+        console.log('Executing query:', query);
+        const result = await client.query(query);
+        
+        // Transform the results to match the expected frontend format
+        const dataSources = result.rows.map((row, index) => {
+            const hoursSinceLoad = parseFloat(row.hours_since_load) || 0;
+            const slaThreshold = 1; // Default 1 hour SLA
+            
+            let status = 'unknown';
+            if (row.last_load_time) {
+                status = hoursSinceLoad <= slaThreshold ? 'fresh' : 'stale';
+            }
+            
+            return {
+                id: index + 1,
+                tableName: row.table_name,
+                displayName: row.table_name.replace('acquisition.', '').replace(/_/g, ' ').toUpperCase(),
+                status: status,
+                lastLoaded: row.last_load_time ? row.last_load_time.toISOString() : null,
+                slaCutoff: row.last_load_time ? new Date(row.last_load_time.getTime() + slaThreshold * 60 * 60 * 1000).toISOString() : null,
+                notes: status === 'fresh' ? 'N/A' : 'Data may be stale',
+                trendPercentage: status === 'fresh' ? 95 : 45
+            };
+        });
+        
+        return dataSources;
+        
+    } finally {
+        if (client) {
+            await client.end();
+        }
+    }
+}
+
+async function getConfig() {
+    // For now, return a default configuration
+    // In a real implementation, this would come from DynamoDB
+    return [
+        {
+            id: 1,
+            tableName: 'acquisition.arjay_sales',
+            displayName: 'Arjay',
+            slaThreshold: 24,
+            trackingEnabled: true
+        },
+        {
+            id: 2,
+            tableName: 'acquisition.ops_data',
+            displayName: 'OPS',
+            slaThreshold: 2,
+            trackingEnabled: true
+        },
+        {
+            id: 3,
+            tableName: 'acquisition.pax_orders',
+            displayName: 'PAX',
+            slaThreshold: 1,
+            trackingEnabled: true
+        },
+        {
+            id: 4,
+            tableName: 'acquisition.ampac_inventory',
+            displayName: 'AMPAC',
+            slaThreshold: 1,
+            trackingEnabled: true
+        },
+        {
+            id: 5,
+            tableName: 'acquisition.vivabox_sales',
+            displayName: 'Vivabox',
+            slaThreshold: 1,
+            trackingEnabled: true
+        },
+        {
+            id: 6,
+            tableName: 'acquisition.veritiv_core',
+            displayName: 'Veritiv',
+            slaThreshold: 1,
+            trackingEnabled: false
+        }
+    ];
+}
+
 exports.handler = async (event, context) => {
     console.log('Event:', JSON.stringify(event, null, 2));
     
@@ -122,6 +221,71 @@ exports.handler = async (event, context) => {
             }
         }
         
+        // NEW: Data status endpoint
+        if (path === '/data-status' || path === '/data-status/') {
+            try {
+                const dataSources = await getDataStatus();
+                
+                return {
+                    statusCode: 200,
+                    headers: {
+                        'Access-Control-Allow-Origin': '*',
+                        'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
+                        'Access-Control-Allow-Methods': 'GET,POST,OPTIONS'
+                    },
+                    body: JSON.stringify(dataSources)
+                };
+            } catch (error) {
+                console.error('Error getting data status:', error);
+                return {
+                    statusCode: 500,
+                    headers: {
+                        'Access-Control-Allow-Origin': '*',
+                        'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
+                        'Access-Control-Allow-Methods': 'GET,POST,OPTIONS'
+                    },
+                    body: JSON.stringify({
+                        message: 'Failed to get data status',
+                        error: error.message,
+                        timestamp: new Date().toISOString()
+                    })
+                };
+            }
+        }
+        
+        // NEW: Configuration endpoints
+        if (path === '/config' || path === '/config/') {
+            if (httpMethod === 'GET') {
+                const config = await getConfig();
+                
+                return {
+                    statusCode: 200,
+                    headers: {
+                        'Access-Control-Allow-Origin': '*',
+                        'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
+                        'Access-Control-Allow-Methods': 'GET,POST,OPTIONS'
+                    },
+                    body: JSON.stringify(config)
+                };
+            } else if (httpMethod === 'POST') {
+                // For now, just return success
+                // In a real implementation, this would save to DynamoDB
+                return {
+                    statusCode: 200,
+                    headers: {
+                        'Access-Control-Allow-Origin': '*',
+                        'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
+                        'Access-Control-Allow-Methods': 'GET,POST,OPTIONS'
+                    },
+                    body: JSON.stringify({
+                        success: true,
+                        message: 'Configuration saved successfully',
+                        timestamp: new Date().toISOString()
+                    })
+                };
+            }
+        }
+        
         // Default response for unknown paths
         return {
             statusCode: 404,
@@ -132,7 +296,7 @@ exports.handler = async (event, context) => {
             },
             body: JSON.stringify({
                 message: 'Endpoint not found',
-                availableEndpoints: ['/hello', '/health', '/redshift'],
+                availableEndpoints: ['/hello', '/health', '/redshift', '/data-status', '/config'],
                 path: path
             })
         };

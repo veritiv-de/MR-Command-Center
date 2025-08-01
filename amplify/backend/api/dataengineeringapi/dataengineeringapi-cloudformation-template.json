@@ -64,6 +64,36 @@
         "PathPart": "redshift"
       }
     },
+    "ApiGatewayResourceDataStatus": {
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "ApiGatewayRestApi"
+        },
+        "ParentId": {
+          "Fn::GetAtt": [
+            "ApiGatewayRestApi",
+            "RootResourceId"
+          ]
+        },
+        "PathPart": "data-status"
+      }
+    },
+    "ApiGatewayResourceConfig": {
+      "Type": "AWS::ApiGateway::Resource",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "ApiGatewayRestApi"
+        },
+        "ParentId": {
+          "Fn::GetAtt": [
+            "ApiGatewayRestApi",
+            "RootResourceId"
+          ]
+        },
+        "PathPart": "config"
+      }
+    },
     "ApiGatewayMethodHello": {
       "Type": "AWS::ApiGateway::Method",
       "Properties": {
@@ -124,12 +154,75 @@
         }
       }
     },
+    "ApiGatewayMethodDataStatus": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "ApiGatewayRestApi"
+        },
+        "ResourceId": {
+          "Ref": "ApiGatewayResourceDataStatus"
+        },
+        "HttpMethod": "GET",
+        "AuthorizationType": "NONE",
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Uri": {
+            "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaFunction.Arn}/invocations"
+          }
+        }
+      }
+    },
+    "ApiGatewayMethodConfigGet": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "ApiGatewayRestApi"
+        },
+        "ResourceId": {
+          "Ref": "ApiGatewayResourceConfig"
+        },
+        "HttpMethod": "GET",
+        "AuthorizationType": "NONE",
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Uri": {
+            "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaFunction.Arn}/invocations"
+          }
+        }
+      }
+    },
+    "ApiGatewayMethodConfigPost": {
+      "Type": "AWS::ApiGateway::Method",
+      "Properties": {
+        "RestApiId": {
+          "Ref": "ApiGatewayRestApi"
+        },
+        "ResourceId": {
+          "Ref": "ApiGatewayResourceConfig"
+        },
+        "HttpMethod": "POST",
+        "AuthorizationType": "NONE",
+        "Integration": {
+          "Type": "AWS_PROXY",
+          "IntegrationHttpMethod": "POST",
+          "Uri": {
+            "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaFunction.Arn}/invocations"
+          }
+        }
+      }
+    },
     "ApiGatewayDeployment": {
       "Type": "AWS::ApiGateway::Deployment",
       "DependsOn": [
         "ApiGatewayMethodHello",
         "ApiGatewayMethodHealth",
-        "ApiGatewayMethodRedshift"
+        "ApiGatewayMethodRedshift",
+        "ApiGatewayMethodDataStatus",
+        "ApiGatewayMethodConfigGet",
+        "ApiGatewayMethodConfigPost"
       ],
       "Properties": {
         "RestApiId": {
