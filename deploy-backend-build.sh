@@ -1,0 +1,80 @@
+#!/bin/bash
+
+echo "🚀 Starting backend deployment..."
+
+# Set up Parameter Store parameters
+echo "📦 Setting up Parameter Store parameters..."
+aws ssm put-parameter --name "/redshift/hackathon_username" --value "aws_etl" --type "String" --description "Redshift database username" --overwrite
+aws ssm put-parameter --name "/redshift/hackathon_password" --value "your-secure-password-here" --type "SecureString" --description "Redshift database password" --overwrite
+
+# Install Lambda dependencies
+echo "📦 Installing Lambda function dependencies..."
+cd amplify/backend/function/dataEngineering/src
+npm install
+cd ../../../../../
+
+# Create Lambda deployment package
+echo "📦 Creating Lambda deployment package..."
+cd amplify/backend/function/dataEngineering/src
+zip -r ../../../../../lambda-deployment.zip .
+cd ../../../../../
+
+# Deploy Lambda function
+echo "📦 Deploying Lambda function..."
+FUNCTION_NAME="dev-command-center-dataEngineering"
+
+# Try to create the function, if it exists, update it
+aws lambda create-function \
+  --function-name $FUNCTION_NAME \
+  --runtime nodejs18.x \
+  --role arn:aws:iam::353328443169:role/service-role/hello-world-lambda-role \
+  --handler index.handler \
+  --zip-file fileb://lambda-deployment.zip \
+  --timeout 900 \
+  --memory-size 10240 \
+  --environment Variables='{ENV=dev,REGION=us-east-1,REDSHIFT_HOST=dev-redshift-instance.cbgfkhkxtpk8.us-east-1.redshift.amazonaws.com,REDSHIFT_PORT=5439,REDSHIFT_DATABASE=veritiv,REDSHIFT_SSL=true}' \
+  --vpc-config SecurityGroupIds=sg-00227440fd61ff7bc,SubnetIds=subnet-444aee0f,subnet-b49e7b9b || \
+aws lambda update-function-code --function-name $FUNCTION_NAME --zip-file fileb://lambda-deployment.zip
+
+# Check if API Gateway already exists
+echo "📦 Checking for existing API Gateway..."
+EXISTING_API=$(aws apigateway get-rest-apis --query "items[?name=='dataengineeringapi'].id" --output text)
+
+if [ -z "$EXISTING_API" ]; then
+    echo "📦 Creating new API Gateway..."
+    API_ID=$(aws apigateway create-rest-api --name dataengineeringapi --description "Data Engineering API" --query 'id' --output text)
+    ROOT_ID=$(aws apigateway get-resources --rest-api-id $API_ID --query 'items[0].id' --output text)
+    
+    # Create /hello endpoint
+    HELLO_ID=$(aws apigateway create-resource --rest-api-id $API_ID --parent-id $ROOT_ID --path-part hello --query 'id' --output text)
+    aws apigateway put-method --rest-api-id $API_ID --resource-id $HELLO_ID --http-method GET --authorization-type NONE
+    aws apigateway put-integration --rest-api-id $API_ID --resource-id $HELLO_ID --http-method GET --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:$FUNCTION_NAME/invocations
+    
+    # Create /health endpoint
+    HEALTH_ID=$(aws apigateway create-resource --rest-api-id $API_ID --parent-id $ROOT_ID --path-part health --query 'id' --output text)
+    aws apigateway put-method --rest-api-id $API_ID --resource-id $HEALTH_ID --http-method GET --authorization-type NONE
+    aws apigateway put-integration --rest-api-id $API_ID --resource-id $HEALTH_ID --http-method GET --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:$FUNCTION_NAME/invocations
+    
+    # Create /redshift endpoint
+    REDSHIFT_ID=$(aws apigateway create-resource --rest-api-id $API_ID --parent-id $ROOT_ID --path-part redshift --query 'id' --output text)
+    aws apigateway put-method --rest-api-id $API_ID --resource-id $REDSHIFT_ID --http-method GET --authorization-type NONE
+    aws apigateway put-integration --rest-api-id $API_ID --resource-id $REDSHIFT_ID --http-method GET --type AWS_PROXY --integration-http-method POST --uri arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:$FUNCTION_NAME/invocations
+    
+    # Deploy API
+    aws apigateway create-deployment --rest-api-id $API_ID --stage-name prod
+    
+    # Add Lambda permission
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-prod --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*
+else
+    echo "📦 Using existing API Gateway: $EXISTING_API"
+    API_ID=$EXISTING_API
+fi
+
+# Store API Gateway URL for frontend
+echo "📡 API Gateway URL: https://$API_ID.execute-api.us-east-1.amazonaws.com/prod"
+echo "API_GATEWAY_URL=https://$API_ID.execute-api.us-east-1.amazonaws.com/prod" > .env
+
+# Cleanup
+rm -f lambda-deployment.zip
+
+echo "✅ Backend deployment completed successfully!" 

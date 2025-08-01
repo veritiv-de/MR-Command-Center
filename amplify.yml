@@ -1,0 +1,31 @@
+version: 1
+backend:
+  phases:
+    build:
+      commands:
+        - '# Deploy backend infrastructure'
+        - echo "Starting backend deployment..."
+        - chmod +x deploy-backend-build.sh
+        - ./deploy-backend-build.sh
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - '# Install dependencies'
+        - echo "Installing frontend dependencies..."
+        - npm ci
+        - '# Load environment variables'
+        - echo "Loading environment variables..."
+        - source .env || echo "No .env file found"
+    build:
+      commands:
+        - '# Build the React application'
+        - echo "Building React application..."
+        - npm run build
+  artifacts:
+    baseDirectory: build
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/* 
