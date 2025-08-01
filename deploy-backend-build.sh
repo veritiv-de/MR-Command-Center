@@ -75,11 +75,27 @@ if [ -z "$EXISTING_API" ]; then
     # Deploy API
     aws apigateway create-deployment --rest-api-id $API_ID --stage-name prod
     
-    # Add Lambda permission
-    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-prod --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*
+    # Add Lambda permission for each endpoint
+    echo "📦 Adding Lambda permissions..."
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-hello --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*/GET/hello
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-health --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*/GET/health
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-redshift --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*/GET/redshift
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-data-status --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*/GET/data-status
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-config-get --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*/GET/config
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-config-post --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*/POST/config
+    
 else
     echo "📦 Using existing API Gateway: $EXISTING_API"
     API_ID=$EXISTING_API
+    
+    # Update Lambda permissions for existing API
+    echo "📦 Updating Lambda permissions for existing API..."
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-hello --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*/GET/hello 2>/dev/null || echo "Permission already exists for /hello"
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-health --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*/GET/health 2>/dev/null || echo "Permission already exists for /health"
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-redshift --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*/GET/redshift 2>/dev/null || echo "Permission already exists for /redshift"
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-data-status --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*/GET/data-status 2>/dev/null || echo "Permission already exists for /data-status"
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-config-get --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*/GET/config 2>/dev/null || echo "Permission already exists for /config"
+    aws lambda add-permission --function-name $FUNCTION_NAME --statement-id apigateway-config-post --action lambda:InvokeFunction --principal apigateway.amazonaws.com --source-arn arn:aws:execute-api:us-east-1:353328443169:$API_ID/*/POST/config 2>/dev/null || echo "Permission already exists for /config"
 fi
 
 # Store API Gateway URL for frontend
@@ -89,4 +105,7 @@ echo "API_GATEWAY_URL=https://$API_ID.execute-api.us-east-1.amazonaws.com/prod" 
 # Cleanup
 rm -f lambda-deployment.zip
 
-echo "✅ Backend deployment completed successfully!" 
+echo "✅ Backend deployment completed successfully!"
+echo "🔍 Lambda function: $FUNCTION_NAME"
+echo "🔍 API Gateway ID: $API_ID"
+echo "🔍 API Gateway URL: https://$API_ID.execute-api.us-east-1.amazonaws.com/prod" 
