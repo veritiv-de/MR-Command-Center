@@ -1,0 +1,54 @@
+version: 1
+backend:
+  phases:
+    build:
+      commands:
+        - '# Execute Amplify CLI with the helper script'
+        - echo "Starting backend deployment..."
+        - amplifyPush --simple
+        - echo "Backend deployment completed"
+        - '# Run deployment verification scripts'
+        - echo "Verifying backend deployment..."
+        - node scripts/verify-deployment.js
+        - '# Extract and set API Gateway URL'
+        - echo "Extracting API Gateway URL..."
+        - node scripts/extract-api-url.js
+frontend:
+  phases:
+    preBuild:
+      commands:
+        - '# Install dependencies'
+        - echo "Installing frontend dependencies..."
+        - npm ci
+        - '# Set up environment variables'
+        - echo "Setting up environment variables..."
+        - node scripts/setup-env-vars.js
+        - '# Auto-inject REACT_APP_API_URL into frontend'
+        - echo "Auto-injecting API Gateway URL into frontend..."
+        - node scripts/inject-api-url.js
+    build:
+      commands:
+        - '# Build the React application'
+        - echo "Building React application..."
+        - npm run build
+        - '# Run endpoint testing'
+        - echo "Testing API endpoints..."
+        - node scripts/test-endpoints.js
+        - '# Verify build artifacts'
+        - echo "Verifying build artifacts..."
+        - node scripts/verify-build.js
+  artifacts:
+    baseDirectory: build
+    files:
+      - '**/*'
+  cache:
+    paths:
+      - node_modules/**/*
+  postBuild:
+    commands:
+      - '# Post-deployment verification'
+      - echo "Running post-deployment verification..."
+      - node scripts/post-deployment-verify.js
+      - '# Update environment variables in Amplify Console'
+      - echo "Updating Amplify Console environment variables..."
+      - node scripts/update-amplify-env.js
