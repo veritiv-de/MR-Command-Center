@@ -1,0 +1,22 @@
+{
+  "dev": {
+    "awscloudformation": {
+      "AuthRoleName": "amplify-command-center-dev-123456-authRole",
+      "UnauthRoleName": "amplify-command-center-dev-123456-unauthRole",
+      "AuthRoleArn": "arn:aws:iam::353328443169:role/amplify-command-center-dev-123456-authRole",
+      "UnauthRoleArn": "arn:aws:iam::353328443169:role/amplify-command-center-dev-123456-unauthRole"
+    },
+    "categories": {
+      "function": {
+        "dataEngineering": {
+          "build": true
+        }
+      },
+      "api": {
+        "dataengineeringapi": {
+          "build": true
+        }
+      }
+    }
+  }
+} 

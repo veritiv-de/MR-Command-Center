@@ -1,0 +1,67 @@
+{
+  "AWSTemplateFormatVersion": "2010-09-09",
+  "Description": "Lambda Function resource stack",
+  "Parameters": {
+    "lambdaExecutionRole": {
+      "Type": "String",
+      "Default": "arn:aws:iam::353328443169:role/service-role/hello-world-lambda-role"
+    }
+  },
+  "Resources": {
+    "LambdaFunction": {
+      "Type": "AWS::Lambda::Function",
+      "Properties": {
+        "Handler": "index.handler",
+        "FunctionName": {
+          "Fn::Join": [
+            "",
+            [
+              {
+                "Ref": "env"
+              },
+              "-",
+              {
+                "Ref": "projectName"
+              },
+              "-",
+              {
+                "Ref": "functionName"
+              }
+            ]
+          ]
+        },
+        "Environment": {
+          "Variables": {
+            "ENV": {
+              "Ref": "env"
+            },
+            "REGION": {
+              "Ref": "AWS::Region"
+            },
+            "REDSHIFT_HOST": "dev-redshift-instance.cbgfkhkxtpk8.us-east-1.redshift.amazonaws.com",
+            "REDSHIFT_PORT": "5439",
+            "REDSHIFT_DATABASE": "veritiv",
+            "REDSHIFT_SSL": "true"
+          }
+        },
+        "Role": {
+          "Ref": "lambdaExecutionRole"
+        },
+        "Code": {
+          "ZipFile": "exports.handler = async (event, context) => {\n    return {\n        statusCode: 200,\n        body: JSON.stringify('Hello from Lambda!')\n    };\n};"
+        },
+        "Runtime": "nodejs18.x",
+        "Timeout": 900,
+        "MemorySize": 10240,
+        "EphemeralStorage": {
+          "Size": 10240
+        },
+        "VpcConfig": {
+          "SecurityGroupIds": ["sg-00227440fd61ff7bc"],
+          "SubnetIds": ["subnet-444aee0f", "subnet-b49e7b9b"]
+        },
+        "Layers": []
+      }
+    }
+  }
+} 
