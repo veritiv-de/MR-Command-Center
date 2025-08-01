@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Daily Sales Freshness Dashboard</title>
+<link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet"/>
+</head>
+<body class="bg-gray-900 text-white font-sans">
+<div class="flex flex-col min-h-screen">
+<header class="bg-gray-800 border-b border-gray-700">
+<div class="container mx-auto px-6 py-4 flex justify-between items-center">
+<div class="flex items-center">
+<div class="bg-blue-500 p-2 rounded-md mr-4">
+<span class="material-icons text-white">
+                            schema
+                        </span>
+</div>
+<h1 class="text-xl font-semibold">Daily Sales Freshness</h1>
+</div>
+<div class="flex items-center space-x-6">
+<nav class="hidden md:flex items-center space-x-6">
+<a class="text-blue-400 font-semibold border-b-2 border-blue-400 pb-1" href="#">Dashboard</a>
+<a class="text-gray-400 hover:text-white" href="#">Configuration</a>
+</nav>
+<div class="flex items-center space-x-4">
+<button class="text-gray-400 hover:text-white">
+<span class="material-icons">
+                                notifications
+                            </span>
+</button>
+<button class="p-1 rounded-full border-2 border-gray-600">
+<div class="w-8 h-8 bg-gray-500 rounded-full"></div>
+</button>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-grow container mx-auto px-6 py-8">
+<div class="bg-gray-800 rounded-lg shadow-lg p-6">
+<div class="flex justify-between items-center mb-6">
+<h2 class="text-2xl font-bold">Data Source Freshness</h2>
+<div class="flex items-center space-x-4">
+<div class="flex items-center">
+<label class="flex items-center cursor-pointer">
+<div class="relative">
+<input class="sr-only" id="toggle" type="checkbox"/>
+<div class="w-10 h-4 bg-gray-600 rounded-full shadow-inner"></div>
+<div class="dot absolute w-6 h-6 bg-white rounded-full shadow -left-1 -top-1 transition"></div>
+</div>
+<div class="ml-3 text-gray-300 text-sm">
+                                  Show only stale
+                                </div>
+</label>
+</div>
+<button class="bg-gray-700 hover:bg-gray-600 text-gray-300 font-semibold py-2 px-4 rounded-md flex items-center">
+<span>Sort by last loaded</span>
+<span class="material-icons ml-2">
+                                expand_more
+                            </span>
+</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="text-gray-400 text-sm border-b border-gray-700">
+<th class="py-3 px-4 font-normal">SOURCE</th>
+<th class="py-3 px-4 font-normal">STATUS</th>
+<th class="py-3 px-4 font-normal">TREND (30D)</th>
+<th class="py-3 px-4 font-normal">LAST LOADED</th>
+<th class="py-3 px-4 font-normal">SLA CUTOFF</th>
+<th class="py-3 px-4 font-normal">NOTES</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-gray-700">
+<tr>
+<td class="py-4 px-4">Arjay</td>
+<td class="py-4 px-4">
+<span class="material-icons text-yellow-500 align-middle">
+                                        warning
+                                    </span>
+</td>
+<td class="py-4 px-4">
+<svg height="20" width="100" xmlns="http://www.w3.org/2000/svg">
+<polyline fill="none" points="0,15 10,10 20,18 30,5 40,12 50,15 60,10 70,18 80,5 90,12 100,15" stroke="#F87171" stroke-width="2"></polyline>
+</svg>
+</td>
+<td class="py-4 px-4">2024-01-15 10:00 AM</td>
+<td class="py-4 px-4">2024-01-14 12:00 PM</td>
+<td class="py-4 px-4">Data pipeline issue</td>
+</tr>
+<tr>
+<td class="py-4 px-4">OPS</td>
+<td class="py-4 px-4">
+<span class="material-icons text-green-500 align-middle">
+                                        check_circle
+                                    </span>
+</td>
+<td class="py-4 px-4">
+<svg height="20" width="100" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#34D399" stroke-width="2" x1="0" x2="100" y1="10" y2="10"></line>
+</svg>
+</td>
+<td class="py-4 px-4">2024-01-16 08:00 AM</td>
+<td class="py-4 px-4">2024-01-16 10:00 AM</td>
+<td class="py-4 px-4">N/A</td>
+</tr>
+<tr>
+<td class="py-4 px-4">PAX</td>
+<td class="py-4 px-4">
+<span class="material-icons text-green-500 align-middle">
+                                        check_circle
+                                    </span>
+</td>
+<td class="py-4 px-4">
+<svg height="20" width="100" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#34D399" stroke-width="2" x1="0" x2="100" y1="10" y2="10"></line>
+</svg>
+</td>
+<td class="py-4 px-4">2024-01-16 08:00 AM</td>
+<td class="py-4 px-4">2024-01-16 09:00 AM</td>
+<td class="py-4 px-4">N/A</td>
+</tr>
+<tr>
+<td class="py-4 px-4">AMPAC</td>
+<td class="py-4 px-4">
+<span class="material-icons text-yellow-500 align-middle">
+                                        warning
+                                    </span>
+</td>
+<td class="py-4 px-4">
+<svg height="20" width="100" xmlns="http://www.w3.org/2000/svg">
+<polyline fill="none" points="0,15 10,10 20,18 30,5 40,12 50,15 60,10 70,18 80,5 90,12 100,15" stroke="#F87171" stroke-width="2"></polyline>
+</svg>
+</td>
+<td class="py-4 px-4">2024-01-15 05:00 PM</td>
+<td class="py-4 px-4">2024-01-15 06:00 PM</td>
+<td class="py-4 px-4">Delayed upstream dependency</td>
+</tr>
+<tr>
+<td class="py-4 px-4">Vivabox</td>
+<td class="py-4 px-4">
+<span class="material-icons text-green-500 align-middle">
+                                        check_circle
+                                    </span>
+</td>
+<td class="py-4 px-4">
+<svg height="20" width="100" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#34D399" stroke-width="2" x1="0" x2="100" y1="10" y2="10"></line>
+</svg>
+</td>
+<td class="py-4 px-4">2024-01-16 11:00 AM</td>
+<td class="py-4 px-4">2024-01-16 12:00 PM</td>
+<td class="py-4 px-4">N/A</td>
+</tr>
+<tr>
+<td class="py-4 px-4">Veritiv</td>
+<td class="py-4 px-4">
+<span class="material-icons text-red-500 align-middle">
+                                        help_outline
+                                    </span>
+</td>
+<td class="py-4 px-4">
+<svg height="20" width="100" xmlns="http://www.w3.org/2000/svg">
+<line stroke="#6B7280" stroke-dasharray="2 2" stroke-width="2" x1="0" x2="100" y1="10" y2="10"></line>
+</svg>
+</td>
+<td class="py-4 px-4">2024-01-15 01:00 PM</td>
+<td class="py-4 px-4">2024-01-15 02:00 PM</td>
+<td class="py-4 px-4">Data quality checks failed</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+</div>
+<style>
+        input:checked ~ .dot {
+          transform: translateX(100%);
+          background-color: #3B82F6;
+        }
+    </style>
+
+</body></html>
