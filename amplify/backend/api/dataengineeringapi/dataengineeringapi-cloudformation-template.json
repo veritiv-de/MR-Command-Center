@@ -108,9 +108,7 @@
         "Integration": {
           "Type": "AWS_PROXY",
           "IntegrationHttpMethod": "POST",
-          "Uri": {
-            "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaFunction.Arn}/invocations"
-          }
+          "Uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:prod-command-center-dataEngineering/invocations"
         }
       }
     },
@@ -128,9 +126,7 @@
         "Integration": {
           "Type": "AWS_PROXY",
           "IntegrationHttpMethod": "POST",
-          "Uri": {
-            "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaFunction.Arn}/invocations"
-          }
+          "Uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:prod-command-center-dataEngineering/invocations"
         }
       }
     },
@@ -148,9 +144,7 @@
         "Integration": {
           "Type": "AWS_PROXY",
           "IntegrationHttpMethod": "POST",
-          "Uri": {
-            "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaFunction.Arn}/invocations"
-          }
+          "Uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:prod-command-center-dataEngineering/invocations"
         }
       }
     },
@@ -168,9 +162,7 @@
         "Integration": {
           "Type": "AWS_PROXY",
           "IntegrationHttpMethod": "POST",
-          "Uri": {
-            "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaFunction.Arn}/invocations"
-          }
+          "Uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:prod-command-center-dataEngineering/invocations"
         }
       }
     },
@@ -188,9 +180,7 @@
         "Integration": {
           "Type": "AWS_PROXY",
           "IntegrationHttpMethod": "POST",
-          "Uri": {
-            "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaFunction.Arn}/invocations"
-          }
+          "Uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:prod-command-center-dataEngineering/invocations"
         }
       }
     },
@@ -208,9 +198,7 @@
         "Integration": {
           "Type": "AWS_PROXY",
           "IntegrationHttpMethod": "POST",
-          "Uri": {
-            "Fn::Sub": "arn:aws:apigateway:${AWS::Region}:lambda:path/2015-03-31/functions/${LambdaFunction.Arn}/invocations"
-          }
+          "Uri": "arn:aws:apigateway:us-east-1:lambda:path/2015-03-31/functions/arn:aws:lambda:us-east-1:353328443169:function:prod-command-center-dataEngineering/invocations"
         }
       }
     },
@@ -234,9 +222,7 @@
     "LambdaPermission": {
       "Type": "AWS::Lambda::Permission",
       "Properties": {
-        "FunctionName": {
-          "Ref": "LambdaFunction"
-        },
+        "FunctionName": "arn:aws:lambda:us-east-1:353328443169:function:prod-command-center-dataEngineering",
         "Action": "lambda:InvokeFunction",
         "Principal": "apigateway.amazonaws.com",
         "SourceArn": {
