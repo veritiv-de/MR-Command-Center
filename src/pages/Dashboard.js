@@ -34,6 +34,8 @@ const Dashboard = () => {
     try {
       setTestResult({ status: 'testing', message: 'Testing API connection...' });
       console.log('🧪 Starting API connection test...');
+      console.log('🔍 API Base URL:', process.env.REACT_APP_API_URL || 'NOT SET');
+      console.log('🔍 Full URL:', `${process.env.REACT_APP_API_URL || 'http://localhost:3001'}/redshift`);
       
       const startTime = Date.now();
       const data = await fetchDataStatus();
@@ -43,7 +45,8 @@ const Dashboard = () => {
       console.log('✅ API Test Successful:', {
         responseTime: `${responseTime}ms`,
         dataReceived: data.length,
-        sampleData: data.slice(0, 2)
+        sampleData: data.slice(0, 2),
+        isMockData: data.some(item => item.tableName === 'acquisition.arjay_sales')
       });
       
       setTestResult({ 
@@ -52,18 +55,112 @@ const Dashboard = () => {
         details: {
           responseTime,
           dataCount: data.length,
-          apiUrl: process.env.REACT_APP_API_URL || 'http://localhost:3001'
+          apiUrl: process.env.REACT_APP_API_URL || 'http://localhost:3001',
+          isMockData: data.some(item => item.tableName === 'acquisition.arjay_sales'),
+          sampleData: data.slice(0, 2)
         }
       });
       
     } catch (err) {
       console.error('❌ API Test Failed:', err);
+      console.error('❌ Error details:', {
+        message: err.message,
+        code: err.code,
+        status: err.response?.status,
+        statusText: err.response?.statusText,
+        data: err.response?.data
+      });
+      
       setTestResult({ 
         status: 'error', 
         message: `❌ API connection failed: ${err.message}`,
         details: {
           error: err.message,
           code: err.code,
+          status: err.response?.status,
+          statusText: err.response?.statusText,
+          apiUrl: process.env.REACT_APP_API_URL || 'http://localhost:3001',
+          responseData: err.response?.data
+        }
+      });
+    }
+  };
+
+  const testLambdaFunction = async () => {
+    try {
+      setTestResult({ status: 'testing', message: 'Testing Lambda function directly...' });
+      console.log('🧪 Testing Lambda function directly...');
+      
+      const apiUrl = process.env.REACT_APP_API_URL || 'http://localhost:3001';
+      const testEndpoints = [
+        '/hello',
+        '/health', 
+        '/redshift',
+        '/data-status'
+      ];
+      
+      const results = [];
+      
+      for (const endpoint of testEndpoints) {
+        try {
+          console.log(`🔍 Testing endpoint: ${endpoint}`);
+          const startTime = Date.now();
+          const response = await fetch(`${apiUrl}${endpoint}`, {
+            method: 'GET',
+            headers: {
+              'Content-Type': 'application/json'
+            }
+          });
+          const endTime = Date.now();
+          const responseTime = endTime - startTime;
+          
+          const data = await response.json();
+          
+          results.push({
+            endpoint,
+            status: response.status,
+            responseTime: `${responseTime}ms`,
+            success: response.ok,
+            data: data
+          });
+          
+          console.log(`✅ ${endpoint}: ${response.status} (${responseTime}ms)`);
+          
+        } catch (err) {
+          results.push({
+            endpoint,
+            status: 'ERROR',
+            responseTime: 'N/A',
+            success: false,
+            error: err.message
+          });
+          console.error(`❌ ${endpoint}: ${err.message}`);
+        }
+      }
+      
+      const successfulEndpoints = results.filter(r => r.success);
+      const failedEndpoints = results.filter(r => !r.success);
+      
+      console.log('📊 Lambda Test Results:', results);
+      
+      setTestResult({ 
+        status: successfulEndpoints.length > 0 ? 'success' : 'error', 
+        message: `Lambda test completed. ${successfulEndpoints.length} successful, ${failedEndpoints.length} failed.`,
+        details: {
+          apiUrl,
+          results,
+          successfulEndpoints: successfulEndpoints.map(r => r.endpoint),
+          failedEndpoints: failedEndpoints.map(r => r.endpoint)
+        }
+      });
+      
+    } catch (err) {
+      console.error('❌ Lambda Test Failed:', err);
+      setTestResult({ 
+        status: 'error', 
+        message: `❌ Lambda test failed: ${err.message}`,
+        details: {
+          error: err.message,
           apiUrl: process.env.REACT_APP_API_URL || 'http://localhost:3001'
         }
       });
@@ -137,6 +234,13 @@ const Dashboard = () => {
           >
             <span className="material-icons">bug_report</span>
             Test API
+          </button>
+          <button 
+            onClick={testLambdaFunction}
+            className="px-4 py-2 bg-purple-600 text-white rounded hover:bg-purple-700 flex items-center gap-2"
+          >
+            <span className="material-icons">functions</span>
+            Test Lambda
           </button>
         </div>
       </div>
