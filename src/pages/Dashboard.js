@@ -158,6 +158,24 @@ const Dashboard = () => {
         </div>
       )}
 
+      {/* Debug Information */}
+      <div className="p-4 mb-4 bg-gray-100 border border-gray-300 rounded">
+        <div className="font-semibold text-gray-700 mb-2">🔧 Debug Information</div>
+        <div className="text-sm text-gray-600">
+          <div><strong>Current API URL:</strong> {process.env.REACT_APP_API_URL || 'NOT SET'}</div>
+          <div><strong>Environment:</strong> {process.env.NODE_ENV || 'NOT SET'}</div>
+          <div><strong>Build Time:</strong> {process.env.REACT_APP_BUILD_TIME || 'NOT SET'}</div>
+          <div><strong>Window Config:</strong> {window.APP_CONFIG ? 'Available' : 'NOT AVAILABLE'}</div>
+          {window.APP_CONFIG && (
+            <div className="mt-2">
+              <pre className="bg-white p-2 rounded text-xs overflow-x-auto">
+                {JSON.stringify(window.APP_CONFIG, null, 2)}
+              </pre>
+            </div>
+          )}
+        </div>
+      </div>
+
       <FilterControls
         showOnlyStale={showOnlyStale}
         onToggleStale={setShowOnlyStale}
