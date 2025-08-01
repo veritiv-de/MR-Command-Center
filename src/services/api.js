@@ -35,10 +35,10 @@ api.interceptors.response.use(
   }
 );
 
-// Data Status API
+// Data Status API - now using /redshift endpoint
 export const fetchDataStatus = async () => {
   try {
-    const response = await api.get('/data-status');
+    const response = await api.get('/redshift');
     return response.data;
   } catch (error) {
     // For development, return mock data if API is not available

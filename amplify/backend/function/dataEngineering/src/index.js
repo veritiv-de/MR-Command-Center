@@ -198,12 +198,50 @@ exports.handler = async (event, context) => {
         }
         
         if (path === '/redshift' || path === '/redshift/') {
+            console.log('=== REDSHIFT ENDPOINT CALLED ===');
             let client;
             try {
+                console.log('Starting Redshift connection...');
                 client = await createRedshiftConnection();
                 
-                // Test query
-                const result = await client.query('SELECT current_timestamp as server_time, version() as redshift_version');
+                // Execute the data freshness query
+                const query = `
+                    SELECT 
+                        table_name,
+                        last_load_time,
+                        current_timestamp as current_time,
+                        EXTRACT(EPOCH FROM (current_timestamp - last_load_time))/3600 as hours_since_load
+                    FROM edm.v_dailysales_freshness
+                    ORDER BY table_name
+                `;
+                
+                console.log('Executing query:', query);
+                const result = await client.query(query);
+                console.log('Query executed successfully, rows returned:', result.rows.length);
+                
+                // Transform the results to match the expected frontend format
+                const dataSources = result.rows.map((row, index) => {
+                    const hoursSinceLoad = parseFloat(row.hours_since_load) || 0;
+                    const slaThreshold = 1; // Default 1 hour SLA
+                    
+                    let status = 'unknown';
+                    if (row.last_load_time) {
+                        status = hoursSinceLoad <= slaThreshold ? 'fresh' : 'stale';
+                    }
+                    
+                    return {
+                        id: index + 1,
+                        tableName: row.table_name,
+                        displayName: row.table_name.replace('acquisition.', '').replace(/_/g, ' ').toUpperCase(),
+                        status: status,
+                        lastLoaded: row.last_load_time ? row.last_load_time.toISOString() : null,
+                        slaCutoff: row.last_load_time ? new Date(row.last_load_time.getTime() + slaThreshold * 60 * 60 * 1000).toISOString() : null,
+                        notes: status === 'fresh' ? 'N/A' : 'Data may be stale',
+                        trendPercentage: status === 'fresh' ? 95 : 45
+                    };
+                });
+                
+                console.log('Returning data sources:', JSON.stringify(dataSources, null, 2));
                 
                 return {
                     statusCode: 200,
@@ -212,9 +250,20 @@ exports.handler = async (event, context) => {
                         'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
                         'Access-Control-Allow-Methods': 'GET,POST,OPTIONS'
                     },
+                    body: JSON.stringify(dataSources)
+                };
+            } catch (error) {
+                console.error('Error in /redshift endpoint:', error);
+                return {
+                    statusCode: 500,
+                    headers: {
+                        'Access-Control-Allow-Origin': '*',
+                        'Access-Control-Allow-Headers': 'Content-Type,X-Amz-Date,Authorization,X-Api-Key,X-Amz-Security-Token',
+                        'Access-Control-Allow-Methods': 'GET,POST,OPTIONS'
+                    },
                     body: JSON.stringify({
-                        message: 'Redshift connection successful',
-                        data: result.rows[0],
+                        message: 'Failed to get data from Redshift',
+                        error: error.message,
                         timestamp: new Date().toISOString()
                     })
                 };
