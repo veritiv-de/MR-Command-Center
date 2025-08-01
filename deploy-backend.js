@@ -42,8 +42,8 @@ try {
 // Step 4: Deploy Lambda function
 console.log('\n📦 Step 4: Deploying Lambda function...');
 try {
-    const functionName = 'dev-command-center-dataEngineering';
-    execSync(`aws lambda create-function --function-name ${functionName} --runtime nodejs18.x --role arn:aws:iam::353328443169:role/service-role/hello-world-lambda-role --handler index.handler --zip-file fileb://lambda-deployment.zip --timeout 900 --memory-size 10240 --environment Variables='{ENV=dev,REGION=us-east-1,REDSHIFT_HOST=dev-redshift-instance.cbgfkhkxtpk8.us-east-1.redshift.amazonaws.com,REDSHIFT_PORT=5439,REDSHIFT_DATABASE=veritiv,REDSHIFT_SSL=true}' --vpc-config SecurityGroupIds=sg-00227440fd61ff7bc,SubnetIds=subnet-444aee0f,subnet-b49e7b9b`, { stdio: 'inherit' });
+    const functionName = 'prod-command-center-dataEngineering';
+    execSync(`aws lambda create-function --function-name ${functionName} --runtime nodejs18.x --role arn:aws:iam::353328443169:role/service-role/hello-world-lambda-role --handler index.handler --zip-file fileb://lambda-deployment.zip --timeout 900 --memory-size 10240 --environment Variables='{ENV=prod,REGION=us-east-1,REDSHIFT_HOST=prod-redshift-instance.cbgfkhkxtpk8.us-east-1.redshift.amazonaws.com,REDSHIFT_PORT=5439,REDSHIFT_DATABASE=veritiv,REDSHIFT_SSL=true}' --vpc-config SecurityGroupIds=sg-00227440fd61ff7bc,SubnetIds=subnet-444aee0f,subnet-b49e7b9b`, { stdio: 'inherit' });
     console.log('✅ Lambda function deployed');
 } catch (error) {
     console.log('⚠️  Lambda function may already exist, attempting to update...');

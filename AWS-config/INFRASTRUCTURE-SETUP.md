@@ -88,7 +88,7 @@ cd amplify/backend/function/dataEngineering
             "REGION": {
               "Ref": "AWS::Region"
             },
-            "REDSHIFT_HOST": "dev-redshift-instance.cbgfkhkxtpk8.us-east-1.redshift.amazonaws.com",
+            "REDSHIFT_HOST": "prod-redshift-instance.cbgfkhkxtpk8.us-east-1.redshift.amazonaws.com",
             "REDSHIFT_PORT": "5439",
             "REDSHIFT_DATABASE": "veritiv",
             "REDSHIFT_SSL": "true"
@@ -335,7 +335,7 @@ async function executeRedshiftQuery() {
     try {
         client = await createRedshiftConnection();
 
-        const query = "SELECT * FROM edm.f_inv LIMIT 10";
+        const query = "select * from edm.v_dailysales_freshness";
         console.log(`Executing query: ${query}`);
 
         const result = await client.query(query);
@@ -520,7 +520,7 @@ Or manually in AWS Lambda Console:
 2. Select your function (`dataEngineering-main`)
 3. Go to Configuration → Environment variables
 4. Add the following variables:
-   - `REDSHIFT_HOST`: `dev-redshift-instance.cbgfkhkxtpk8.us-east-1.redshift.amazonaws.com`
+   - `REDSHIFT_HOST`: `prod-redshift-instance.cbgfkhkxtpk8.us-east-1.redshift.amazonaws.com`
    - `REDSHIFT_PORT`: `5439`
    - `REDSHIFT_DATABASE`: `veritiv`
    - `REDSHIFT_SSL`: `true`
